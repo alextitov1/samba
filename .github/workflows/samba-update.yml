@@ -109,7 +109,9 @@ jobs:
 
           GNUPGHOME="$(mktemp -d)"
           export GNUPGHOME
-          if ! gpg --batch --import samba-pubkey.asc; then
+          # The server delivers the key gzip-compressed; -f passes plain keys through.
+          gzip --decompress --stdout --force samba-pubkey.asc > samba-pubkey.pgp
+          if ! gpg --batch --import samba-pubkey.pgp; then
             # Surface what the server actually returned (e.g. an HTML
             # challenge page served with HTTP 200) instead of a bare gpg error.
             echo "::error::${SAMBA_PUBKEY_URL} did not return a valid OpenPGP key"

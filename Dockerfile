@@ -23,7 +23,8 @@ RUN curl --fail --location --proto '=https' --tlsv1.2 \
     && curl --fail --location --proto '=https' --tlsv1.2 \
         --output samba-pubkey.asc \
         "https://download.samba.org/pub/samba/samba-pubkey.asc" \
-    && gpg2 --batch --import samba-pubkey.asc \
+    && gzip --decompress --stdout --force samba-pubkey.asc > samba-pubkey.pgp \
+    && gpg2 --batch --import samba-pubkey.pgp \
     && echo "${SAMBA_SHA512}  samba.tar.gz" | sha512sum --check --strict \
     && gzip --decompress samba.tar.gz \
     && gpg2 --batch --verify samba.tar.asc samba.tar \
